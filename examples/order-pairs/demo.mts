@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
 import { readJobResult, readJobStatusChecked, requestJobChecked } from './first-job/client.mjs';
 import { basketsFor } from './pairs.mts';
 
@@ -23,10 +25,16 @@ const baskets = basketsFor(
 );
 
 const mode = process.argv[2];
-if (mode !== 'save' && mode !== 'read') throw new Error('Choose save or read.');
+if (process.argv.length !== 3 || (mode !== 'save' && mode !== 'read' && mode !== 'work')) throw new Error('Choose save, read or work.');
 
 const id = 'pairs-demo';
 const bytes = new TextEncoder().encode(JSON.stringify(baskets));
+if (mode === 'work') {
+  const worker = join(import.meta.dirname, 'first-job', 'worker.mjs');
+  const pickup = spawnSync(process.execPath, [worker, 'work-checked', id], { input: bytes });
+  if (pickup.status !== 0) throw new Error('Pickup unconfirmed. Check the original folder and run node demo.mts read.');
+}
+
 const reply = mode === 'save' ? await requestJobChecked(id, bytes) : await readJobStatusChecked(id, bytes);
 if (!reply.ok) {
   throw new Error(`Request ${reply.outcome}. Stop and verify the original queue and input.`);

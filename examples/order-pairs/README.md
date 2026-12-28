@@ -29,8 +29,10 @@ node demo.mts save
 Return to the same directory and run `node demo.mts read`. This checks the original input and job definition even if you missed the save reply. If it prints `pending` and no worker is running, finish the request.
 
 ```sh
-node first-job/worker.mjs work-next --id pairs-demo && node demo.mts read
+node demo.mts work
 ```
+
+The worker checks the saved selection again at pickup. If the queue is missing or the same ID belongs to different baskets, it stops. After an interruption, use `node demo.mts read` in the original folder.
 
 If the result is already available, just read it. One order has two cup lines. Only one order contains coffee. Expect this saved result.
 
